@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello from JawDrop</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h1 { color: #1a7f37; }
+  li { margin: 8px 0; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .bad { color: #cf222e; font-weight: 600; }
+  .wait { color: #888; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>✅ github.io works!</h1>
+<p>If you can read this, the school lets this Chromebook open <b>github.io</b> pages.</p>
+
+<h2>Other checks (automatic)</h2>
+<ul>
+  <li>jawjaw.app (the arcade): <span id="jawjaw" class="wait">checking…</span></li>
+  <li>Game server (workers.dev): <span id="api" class="wait">checking…</span></li>
+</ul>
+
+<h2>Tap to check by hand</h2>
+<ul>
+  <li><a href="https://jawjaw.app/" target="_blank">jawjaw.app</a> (the arcade)</li>
+  <li><a href="https://github.com/jawdropio/games" target="_blank">github.com/jawdropio/games</a> (the code)</li>
+  <li><a href="https://jaw-api.mjwest.workers.dev/" target="_blank">Game server</a>: shows <code>{"ok":true,"name":"jaw-api"}</code> if it works</li>
+</ul>
+<p><small>If a link shows a school "blocked" page, that site is blocked.</small></p>
+
+<script>
+  function show(id, ok, text) {
+    const el = document.getElementById(id);
+    el.className = ok ? 'ok' : 'bad';
+    el.textContent = text;
+  }
+  const timeout = () => AbortSignal.timeout(10000);
+
+  // jawjaw.app is GitHub Pages, which allows reads from any site: a real answer means it got through.
+  fetch('https://jawjaw.app/games.json', { cache: 'no-store', signal: timeout() })
+    .then(r => r.json())
+    .then(() => show('jawjaw', true, 'reachable ✅'))
+    .catch(() => show('jawjaw', false, 'blocked ❌'));
+
+  // The game server doesn't let other sites read it, so this can only tell "no connection at all".
+  fetch('https://jaw-api.mjwest.workers.dev/', { mode: 'no-cors', cache: 'no-store', signal: timeout() })
+    .then(() => show('api', true, 'probably reachable (tap the link below to be sure)'))
+    .catch(() => show('api', false, 'blocked ❌'));
+</script>
+</body>
+</html>
